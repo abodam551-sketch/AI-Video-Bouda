@@ -33,7 +33,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir extracted
-          unzip AI_Video_Bouda.zip -d extracted
+          unzip AI_Video_Bouda_Pollinations.zip -d extracted
           PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
           if [ -z "$PROJECT_DIR" ]; then
             echo "Project files not found in ZIP"
