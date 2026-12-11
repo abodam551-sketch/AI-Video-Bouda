@@ -46,6 +46,21 @@ jobs:
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
+      - name: Fix Pollinations image upload Link parsing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("$PROJECT_DIR/app/src/main/java/com/bouda/aivideo/PollinationsClient.kt")
+          lines = p.read_text().splitlines()
+          for i, line in enumerate(lines):
+              if "val match = Regex(" in line and "enclosure" in line:
+                  lines[i] = r'            val match = Regex("<([^>]+)>\\s*;\\s*rel\\s*=\\s*"?enclosure"?", RegexOption.IGNORE_CASE).find(link)'
+                  break
+          else:
+              raise SystemExit("Expected upload Link parser was not found")
+          p.write_text("\n".join(lines) + "\n")
+          PY
+
       - name: Export Kotlin source to a readable GitHub branch
         run: |
           PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
