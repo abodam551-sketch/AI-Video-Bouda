@@ -50,11 +50,11 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("$PROJECT_DIR/app/src/main/java/com/bouda/aivideo/PollinationsClient.kt")
+          p = next(Path("extracted").glob("**/app/src/main/java/com/bouda/aivideo/PollinationsClient.kt"))
           lines = p.read_text().splitlines()
           for i, line in enumerate(lines):
               if "val match = Regex(" in line and "enclosure" in line:
-                  lines[i] = r'            val match = Regex("<([^>]+)>\\s*;\\s*rel\\s*=\\s*"?enclosure"?", RegexOption.IGNORE_CASE).find(link)'
+                  lines[i] = r'            val match = Regex("<([^>]+)>\\s*;\\s*rel\\s*=\\s*\\\"?enclosure\\\"?", RegexOption.IGNORE_CASE).find(link)'
                   break
           else:
               raise SystemExit("Expected upload Link parser was not found")
