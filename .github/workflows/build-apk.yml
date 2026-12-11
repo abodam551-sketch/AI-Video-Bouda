@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir extracted
           unzip AI_Video_Bouda.zip -d extracted
-          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\\n' | head -n 1)
+          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
           if [ -z "$PROJECT_DIR" ]; then
             echo "Project files not found in ZIP"
             exit 1
@@ -48,7 +48,7 @@ jobs:
 
       - name: Export Kotlin source to a readable GitHub branch
         run: |
-          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\\n' | head -n 1)
+          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
           mkdir -p /tmp/source-export
           cp "$PROJECT_DIR/app/src/main/java/com/bouda/aivideo/MainActivity.kt" /tmp/source-export/
           cp "$PROJECT_DIR/app/src/main/java/com/bouda/aivideo/PollinationsClient.kt" /tmp/source-export/
