@@ -46,20 +46,30 @@ jobs:
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Fix Pollinations image upload Link parsing
+      - name: Fix Pollinations image upload URL parsing
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = next(Path("extracted").glob("**/app/src/main/java/com/bouda/aivideo/PollinationsClient.kt"))
           lines = p.read_text().splitlines()
           for i, line in enumerate(lines):
-              if "val match = Regex(" in line and "enclosure" in line:
-                  lines[i] = r"""            val match = Regex("<([^>]+)>\\s*;\\s*rel\\s*=\\s*"?enclosure"?", RegexOption.IGNORE_CASE).find(link)"""
+              if 'val link = connection.getHeaderField("Link")' in line:
+                  lines[i:i+3] = [
+                      '            val responseBody = connection.inputStream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }',
+                      '            val bodyUrl = try { JSONObject(responseBody).optString("url") } catch (_: Exception) { "" }',
+                      '            val linkHeader = connection.getHeaderField("Link").orEmpty()',
+                      '            val headerUrl = Regex("<([^>]+)>").find(linkHeader)?.groupValues?.getOrNull(1).orEmpty()',
+                      '            val imageUrl = bodyUrl.ifBlank { headerUrl }',
+                      '            if (!imageUrl.startsWith("https://media.pollinations.ai/")) {',
+                      '                throw IllegalStateException("تم رفع الصورة لكن لم يصل رابط صالح لاستخدامها في الفيديو")',
+                      '            }',
+                      '            return imageUrl'
+                  ]
                   break
           else:
-              raise SystemExit("Expected upload Link parser was not found")
+              raise SystemExit("Expected image upload Link parser was not found")
           p.write_text("\n".join(lines) + "\n")
-          print(f"Updated upload Link parser in {p}")
+          print(f"Fixed image upload URL parsing in {p}")
           PY
 
       - name: Export Kotlin source to a readable GitHub branch
